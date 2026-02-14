@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ramadan Workout Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- CSS Variables & Themes --- */
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --input-bg: #2c2c2c;
+            --text-main: #f5f5f5;
+            --text-muted: #a0a0a0;
+            --primary: #e50914; 
+            --success: #00c851;
+            --border-color: #333;
+            --shadow: 0 4px 6px rgba(0,0,0,0.3);
+            --font-ar: 'Tajawal', sans-serif;
+            --font-en: 'Oswald', sans-serif;
+        }
+
+        /* Light Mode Variables */
+        body.light-mode {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --input-bg: #f0f2f5;
+            --text-main: #1c1e21;
+            --text-muted: #65676b;
+            --primary: #d32f2f;
+            --border-color: #ddd;
+            --shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: var(--font-ar);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding-bottom: 100px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Header & Controls */
+        header {
+            background: var(--card-bg);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: var(--shadow);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        h1 { font-size: 1.4rem; font-weight: 800; color: var(--primary); letter-spacing: 0.5px; }
+        
+        .controls { display: flex; gap: 10px; }
+        .icon-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.2s;
+        }
+        .icon-btn:hover { color: var(--primary); border-color: var(--primary); }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%; height: 6px;
+            background: var(--input-bg);
+            border-radius: 10px; overflow: hidden;
+            margin-top: 5px;
+        }
+        .progress-bar { height: 100%; width: 0%; background: var(--primary); transition: width 0.4s ease; }
+
+        /* Tabs */
+        .tabs {
+            display: flex; gap: 8px; overflow-x: auto; padding: 15px;
+            scrollbar-width: none; justify-content: center;
+        }
+        .tab-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 20px;
+            border-radius: 20px;
+            white-space: nowrap;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .tab-btn.active {
+            background: var(--primary); color: white; border-color: var(--primary);
+            box-shadow: 0 4px 10px rgba(229, 9, 20, 0.3);
+        }
+
+        /* Exercise Card */
+        .container { max-width: 800px; margin: 0 auto; padding: 0 10px; }
+        
+        .exercise-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+        
+        .card-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .ex-title { font-family: var(--font-en); font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 5px; }
+        .ex-meta { font-size: 0.85rem; color: var(--text-muted); display: flex; gap: 12px; }
+        .ex-meta i { color: var(--primary); }
+
+        /* Set Rows */
+        .sets-container {
+            background: var(--bg-color);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .set-row {
+            display: grid;
+            grid-template-columns: 0.5fr 1fr 1fr; /* Set # | Reps | Weight */
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .set-row:last-child { margin-bottom: 0; }
+
+        .set-label { font-size: 0.8rem; color: var(--text-muted); font-weight: bold; text-align: center;}
+        
+        .input-group { position: relative; }
+        .input-group input {
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 5px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            font-family: var(--font-en);
+        }
+        .input-group input:focus { border-color: var(--primary); }
+        .input-group span {
+            position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+            font-size: 0.65rem; color: var(--text-muted); pointer-events: none;
+        }
+
+        /* Actions */
+        .card-actions {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 15px; padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-video {
+            background: transparent; color: var(--primary); border: none; cursor: pointer;
+            font-size: 0.9rem; font-weight: bold; display: flex; align-items: center; gap: 5px;
+        }
+        
+        /* Checkbox Styling */
+        .finish-check {
+            display: flex; align-items: center; gap: 8px; cursor: pointer;
+        }
+        .custom-checkbox {
+            width: 24px; height: 24px;
+            border: 2px solid var(--text-muted);
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.2s;
+        }
+        .finish-check input { display: none; }
+        .finish-check input:checked + .custom-checkbox {
+            background: var(--success); border-color: var(--success);
+        }
+        .finish-check input:checked + .custom-checkbox::after {
+            content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; color: white; font-size: 14px;
+        }
+        .check-text { font-size: 0.9rem; font-weight: bold; color: var(--text-muted); }
+        .finish-check input:checked ~ .check-text { color: var(--success); }
+
+        /* Modal */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 1000;
+            justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: var(--card-bg); width: 95%; max-width: 800px;
+            padding: 15px; border-radius: 12px; position: relative;
+        }
+        .close-modal {
+            position: absolute; top: -40px; right: 10px; color: white; font-size: 30px; cursor: pointer;
+        }
+        .video-wrapper {
+            position: relative; padding-bottom: 56.25%; height: 0;
+        }
+        .video-wrapper iframe {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 8px;
+        }
+
+        /* Bottom Sheet (Export/Reset) */
+        .bottom-actions {
+            text-align: center; margin-top: 30px; display: flex; justify-content: center; gap: 15px;
+        }
+        .action-btn {
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            color: var(--text-main); padding: 10px 20px; border-radius: 8px;
+            cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;
+        }
+        .action-btn:hover { background: var(--input-bg); }
+
+    </style>
+</head>
+<body class="">
+
+<header>
+    <div class="header-top">
+        <h1 id="appTitle">RAMADAN PRO</h1>
+        <div class="controls">
+            <button class="icon-btn" onclick="toggleLanguage()" title="Language">
+                <i class="fas fa-language"></i>
+            </button>
+            <button class="icon-btn" onclick="toggleTheme()" title="Theme">
+                <i class="fas fa-adjust"></i>
+            </button>
+            <button class="icon-btn" onclick="exportToExcel()" title="Export Excel">
+                <i class="fas fa-file-excel" style="color: #21a366;"></i>
+            </button>
+        </div>
+    </div>
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+</header>
+
+<div class="tabs" id="tabsContainer">
+    </div>
+
+<div class="container" id="workoutList">
+    </div>
+
+<div class="bottom-actions">
+    <button class="action-btn" onclick="resetWeek()">
+        <i class="fas fa-sync-alt"></i> <span data-i18n="reset">Reset Week</span>
+    </button>
+</div>
+
+<div id="videoModal" class="modal" onclick="if(event.target === this) closeModal()">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h3 id="modalTitle" style="color:var(--text-main); margin-bottom:10px; font-family:var(--font-en)"></h3>
+        <div class="video-wrapper">
+            <iframe id="videoFrame" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* --- 1. CONFIGURATION & DATA --- */
+    const workoutData = [
+        // Push
+        { day: 'Push', exercise: 'Incline Dumbbell Press', sets: 4, reps: '6-8', id: 'p1' },
+        { day: 'Push', exercise: 'Chest Press Machine', sets: 3, reps: '8-10', id: 'p2' },
+        { day: 'Push', exercise: 'Weighted Dips', sets: 3, reps: '8-10', id: 'p3' },
+        { day: 'Push', exercise: 'Cable Lateral Raise', sets: 4, reps: '12-15', id: 'p4' },
+        { day: 'Push', exercise: 'Rear Delt Cable Fly', sets: 3, reps: '12-15', id: 'p5' },
+        { day: 'Push', exercise: 'Overhead Tricep Extension', sets: 3, reps: '12-15', id: 'p6' },
+        // Pull
+        { day: 'Pull', exercise: 'Pull-Ups', sets: 4, reps: '6-8', id: 'u1' },
+        { day: 'Pull', exercise: 'Chest Supported Row (Heavy)', sets: 4, reps: '6-8', id: 'u2' },
+        { day: 'Pull', exercise: 'Seated Cable Row', sets: 3, reps: '10-12', id: 'u3' },
+        { day: 'Pull', exercise: 'Face Pulls', sets: 3, reps: '15', id: 'u4' },
+        { day: 'Pull', exercise: 'Incline Dumbbell Curl', sets: 3, reps: '10-12', id: 'u5' },
+        { day: 'Pull', exercise: 'Hammer Curl', sets: 3, reps: '10-12', id: 'u6' },
+        // Legs
+        { day: 'Legs', exercise: 'Hack Squat', sets: 4, reps: '8-10', id: 'l1' },
+        { day: 'Legs', exercise: 'Leg Extension', sets: 4, reps: '12-15', id: 'l2' },
+        { day: 'Legs', exercise: 'Lying Leg Curl', sets: 3, reps: '10-12', id: 'l3' },
+        { day: 'Legs', exercise: 'Standing Calf Raise', sets: 4, reps: '15-20', id: 'l4' },
+        { day: 'Legs', exercise: 'Hanging Leg Raise', sets: 3, reps: 'Max', id: 'l5' },
+        { day: 'Legs', exercise: 'Cable Crunch', sets: 3, reps: '12-15', id: 'l6' }
+    ];
+
+    // Video Links (Processed to ensure Embed format)
+    const rawVideoLinks = {
+        'Incline Dumbbell Press': 'https://www.youtube.com/embed/8iPEnn-ltC8',
+        'Pull-Ups': 'https://www.youtube.com/embed/eGo4IYlbE5g',
+        'Hack Squat': 'https://www.youtube.com/embed/0tn5K9NlCfo',
+        'Rear Delt Cable Fly': 'https://youtube.com/shorts/FeERX9UwspY?si=z0kiMUGHoZipIJI0',
+        'Chest Supported Row (Heavy)': 'https://youtu.be/FTwvmczf7bE?si=P6Gk0PH9DHJkwgte',
+        'Lying Leg Curl': 'https://youtu.be/_lgE0gPvbik?si=0c8q4DA_VdW7GoCS',
+        'Standing Calf Raise': 'https://youtu.be/2-FVDvCKjTQ?si=14wc97PkzPjnny3n',
+        'Hanging Leg Raise': 'https://youtu.be/XQc0WHO90Lk?si=OcFt8QG764uDSUA_'
+    };
+
+    /* --- 2. LOCALIZATION & THEME --- */
+    const translations = {
+        en: {
+            push: "Day 1: Push", pull: "Day 2: Pull", legs: "Day 3: Legs",
+            sets: "Sets", reps: "Reps", weight: "Weight (Kg)", count: "Count",
+            watch: "Watch Video", done: "Completed", reset: "Reset Week",
+            setLabel: "Set"
+        },
+        ar: {
+            push: "اليوم 1: دفع", pull: "اليوم 2: سحب", legs: "اليوم 3: أرجل",
+            sets: "جولات", reps: "عدات", weight: "وزن (كغ)", count: "عدات",
+            watch: "شرح التمرين", done: "تم الانتهاء", reset: "تصفير الأسبوع",
+            setLabel: "جولة"
+        }
+    };
+
+    let currentLang = localStorage.getItem('rw_lang') || 'ar';
+    let currentTheme = localStorage.getItem('rw_theme') || 'dark';
+
+    /* --- 3. STATE MANAGEMENT --- */
+    // Schema: { [exerciseId]: { done: boolean, sets: [ {reps: val, weight: val}, ... ] } }
+    let appState = JSON.parse(localStorage.getItem('rw_state_pro_v2')) || {};
+    let currentTab = 'Push';
+
+    /* --- 4. CORE FUNCTIONS --- */
+    
+    function init() {
+        applyTheme();
+        renderTabs();
+        renderWorkout();
+        updateUIStr();
+    }
+
+    // --- Helper: Convert YouTube Links ---
+    function getEmbedLink(url) {
+        if (!url) return '';
+        let videoId = '';
+        
+        // Handle Shorts, Standard Watch, and Shortened URLs
+        if (url.includes('shorts/')) {
+            videoId = url.split('shorts/')[1].split('?')[0];
+        } else if (url.includes('youtu.be/')) {
+            videoId = url.split('youtu.be/')[1].split('?')[0];
+        } else if (url.includes('v=')) {
+            videoId = url.split('v=')[1].split('&')[0];
+        } else if (url.includes('embed/')) {
+            return url; // Already correct
+        }
+
+        return videoId ? `https://www.youtube.com/embed/${videoId}` : '';
+    }
+
+    // --- RENDER LOGIC ---
+    function renderTabs() {
+        const days = ['Push', 'Pull', 'Legs'];
+        const container = document.getElementById('tabsContainer');
+        container.innerHTML = days.map(day => `
+            <button class="tab-btn ${currentTab === day ? 'active' : ''}" 
+                onclick="switchTab('${day}')"
+                data-key="${day.toLowerCase()}">
+                ${translations[currentLang][day.toLowerCase()] || day}
+            </button>
+        `).join('');
+    }
+
+    function renderWorkout() {
+        const list = document.getElementById('workoutList');
+        list.innerHTML = '';
+        const t = translations[currentLang];
+        
+        const dayExercises = workoutData.filter(ex => ex.day === currentTab);
+        
+        dayExercises.forEach(ex => {
+            const exState = appState[ex.id] || { done: false, sets: [] };
+            
+            // Generate Input Rows based on Number of Sets
+            let setsHtml = '';
+            for (let i = 0; i < ex.sets; i++) {
+                const setVal = exState.sets[i] || { reps: '', weight: '' };
+                setsHtml += `
+                <div class="set-row">
+                    <div class="set-label">${t.setLabel} ${i + 1}</div>
+                    <div class="input-group">
+                        <input type="number" placeholder="${t.count}" 
+                            value="${setVal.reps}" 
+                            oninput="saveSetData('${ex.id}', ${i}, 'reps', this.value)">
+                    </div>
+                    <div class="input-group">
+                        <input type="number" placeholder="Kg" 
+                            value="${setVal.weight}" 
+                            oninput="saveSetData('${ex.id}', ${i}, 'weight', this.value)">
+                    </div>
+                </div>`;
+            }
+
+            const html = `
+                <div class="exercise-card" id="card-${ex.id}" style="opacity: ${exState.done ? '0.6' : '1'}">
+                    <div class="card-header">
+                        <div>
+                            <div class="ex-title">${ex.exercise}</div>
+                            <div class="ex-meta">
+                                <span><i class="fas fa-layer-group"></i> ${ex.sets} ${t.sets}</span>
+                                <span><i class="fas fa-redo"></i> ${ex.reps} ${t.reps}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sets-container">
+                        ${setsHtml}
+                    </div>
+
+                    <div class="card-actions">
+                        <label class="finish-check">
+                            <input type="checkbox" ${exState.done ? 'checked' : ''} onchange="toggleDone('${ex.id}')">
+                            <div class="custom-checkbox"></div>
+                            <span class="check-text" data-i18n="done">${t.done}</span>
+                        </label>
+
+                        <button class="btn-video" onclick="openVideo('${ex.exercise}')">
+                            <i class="fab fa-youtube"></i> <span data-i18n="watch">${t.watch}</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            list.insertAdjacentHTML('beforeend', html);
+        });
+        updateProgress();
+    }
+
+    // --- DATA HANDLING ---
+    function saveSetData(id, setIndex, field, value) {
+        if (!appState[id]) appState[id] = { done: false, sets: [] };
+        if (!appState[id].sets[setIndex]) appState[id].sets[setIndex] = {};
+        
+        appState[id].sets[setIndex][field] = value;
+        saveToStorage();
+    }
+
+    function toggleDone(id) {
+        if (!appState[id]) appState[id] = { done: false, sets: [] };
+        appState[id].done = !appState[id].done;
+        
+        // Visual Feedback
+        const card = document.getElementById(`card-${id}`);
+        card.style.opacity = appState[id].done ? '0.6' : '1';
+        
+        saveToStorage();
+        updateProgress();
+    }
+
+    function saveToStorage() {
+        localStorage.setItem('rw_state_pro_v2', JSON.stringify(appState));
+    }
+
+    function switchTab(day) {
+        currentTab = day;
+        renderTabs();
+        renderWorkout();
+    }
+
+    function updateProgress() {
+        const dayExercises = workoutData.filter(ex => ex.day === currentTab);
+        const completed = dayExercises.filter(ex => appState[ex.id]?.done).length;
+        const percent = (completed / dayExercises.length) * 100;
+        document.getElementById('progressBar').style.width = percent + '%';
+    }
+
+    // --- FEATURES: Video, Lang, Theme, Export ---
+
+    function openVideo(name) {
+        const modal = document.getElementById('videoModal');
+        const frame = document.getElementById('videoFrame');
+        const title = document.getElementById('modalTitle');
+        
+        let url = rawVideoLinks[name];
+        
+        // Fallback search if no link provided
+        if (!url) {
+            url = `https://www.youtube.com/embed?listType=search&list=exercise ${name}`;
+        } else {
+            url = getEmbedLink(url);
+        }
+
+        title.innerText = name;
+        frame.src = url;
+        modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('videoModal').style.display = 'none';
+        document.getElementById('videoFrame').src = '';
+    }
+
+    function toggleLanguage() {
+        currentLang = currentLang === 'ar' ? 'en' : 'ar';
+        localStorage.setItem('rw_lang', currentLang);
+        document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+        renderTabs();
+        renderWorkout(); // Re-render to update placeholders/labels
+        updateUIStr();
+    }
+
+    function updateUIStr() {
+        const t = translations[currentLang];
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if(t[key]) el.innerText = t[key];
+        });
+        document.getElementById('appTitle').innerText = currentLang === 'ar' ? 'تدريب رمضان' : 'RAMADAN PRO';
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('light-mode');
+        currentTheme = document.body.classList.contains('light-mode') ? 'light' : 'dark';
+        localStorage.setItem('rw_theme', currentTheme);
+    }
+
+    function applyTheme() {
+        if(currentTheme === 'light') document.body.classList.add('light-mode');
+    }
+
+    function exportToExcel() {
+        let csvContent = "\uFEFF"; // BOM for Arabic support in Excel
+        csvContent += "Date,Day,Exercise,Set Number,Reps,Weight (Kg)\n";
+        
+        const today = new Date().toLocaleDateString();
+
+        workoutData.forEach(ex => {
+            const data = appState[ex.id];
+            if (data && data.sets && data.sets.length > 0) {
+                data.sets.forEach((set, index) => {
+                    // Only export sets that have data
+                    if(set.reps || set.weight) {
+                        const row = [
+                            today,
+                            ex.day,
+                            `"${ex.exercise}"`, // Quotes to handle commas in names
+                            index + 1,
+                            set.reps || 0,
+                            set.weight || 0
+                        ];
+                        csvContent += row.join(",") + "\n";
+                    }
+                });
+            }
+        });
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `workout_log_${Date.now()}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function resetWeek() {
+        const msg = currentLang === 'ar' ? 'هل أنت متأكد؟ سيتم حذف جميع البيانات لهذا الأسبوع.' : 'Are you sure? This will clear all data.';
+        if(confirm(msg)) {
+            appState = {};
+            saveToStorage();
+            renderWorkout();
+        }
+    }
+
+    // Run
+    init();
+
+</script>
+</body>
+</html>
